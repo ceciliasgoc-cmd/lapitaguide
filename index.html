@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Pita · Bienvenido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --guest-mid:  #2d4a2d;
+    --guest-accent: #3d6b3a;
+    --guest-soft: #c8d9c0;
+    --guest-pale: #f2f5f0;
+    --beach-mid:  #1a3a5c;
+    --beach-accent: #255280;
+    --beach-soft: #b8cedf;
+    --beach-pale: #f0f4f8;
+    --mode: var(--guest-mid);
+    --mode-accent: var(--guest-accent);
+    --mode-soft: var(--guest-soft);
+    --mode-pale: var(--guest-pale);
+    /* warm sand — neutral between olive and ocean */
+    --neutral-bg: #f5f2ec;
+    --neutral-card: #ffffff;
+    --ink: #2a2820;
+    --muted: #7a7468;
+    --border: rgba(60,50,30,0.1);
+    --radius: 18px;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --transition: 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    background: var(--neutral-bg);
+    color: var(--ink);
+    transition: background var(--transition);
+    overflow-x: hidden;
+  }
+  body.beach-mode {
+    --mode: var(--beach-mid);
+    --mode-accent: var(--beach-accent);
+    --mode-soft: var(--beach-soft);
+    --mode-pale: var(--beach-pale);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px;
+    background: rgba(245,242,236,0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: background var(--transition);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px; font-weight: 600; letter-spacing: 0.03em;
+    color: var(--mode);
+    transition: color var(--transition);
+    text-decoration: none;
+  }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .lang-pill {
+    display: flex; border: 1px solid var(--border); border-radius: 30px; overflow: hidden;
+  }
+  .lang-pill button {
+    padding: 6px 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
+    border: none; background: transparent; cursor: pointer;
+    font-family: var(--font-body); color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  .lang-pill button.active { background: var(--mode); color: #fff; }
+  .house-switcher {
+    display: flex; gap: 8px;
+  }
+  .house-dot {
+    width: 10px; height: 10px; border-radius: 50%; cursor: pointer; border: none;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .house-dot.guest { background: var(--guest-mid); }
+  .house-dot.beach { background: var(--beach-mid); }
+  .house-dot:not(.active) { opacity: 0.3; }
+  .house-dot.active { transform: scale(1.3); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 24px 80px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: var(--mode-pale);
+    transition: background var(--transition);
+    z-index: 0;
+  }
+  .hero-orb {
+    position: absolute; border-radius: 50%;
+    background: var(--mode-soft); opacity: 0.45;
+    transition: background var(--transition);
+    pointer-events: none;
+  }
+  .orb1 { width: 420px; height: 420px; top: -80px; right: -100px; }
+  .orb2 { width: 280px; height: 280px; bottom: 40px; left: -60px; }
+  .hero-content { position: relative; z-index: 1; max-width: 600px; }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--mode); margin-bottom: 20px;
+    opacity: 0; transform: translateY(12px);
+    animation: fadeUp 0.7s 0.1s forwards;
+    transition: color var(--transition);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 10vw, 88px);
+    font-weight: 300; line-height: 1.05;
+    letter-spacing: -0.01em; color: var(--ink);
+    margin-bottom: 8px;
+    opacity: 0; transform: translateY(18px);
+    animation: fadeUp 0.7s 0.2s forwards;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--mode);
+    transition: color var(--transition);
+  }
+  .hero-subtitle {
+    font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 36px;
+    opacity: 0; transform: translateY(12px);
+    animation: fadeUp 0.7s 0.35s forwards;
+  }
+  .hero-selector {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    opacity: 0; transform: translateY(12px);
+    animation: fadeUp 0.7s 0.45s forwards;
+  }
+  .selector-btn {
+    padding: 14px 28px; border-radius: 50px; border: 1.5px solid transparent;
+    font-family: var(--font-body); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 8px;
+  }
+  .selector-btn.guest-btn {
+    background: var(--guest-mid); color: #fff; border-color: var(--guest-mid);
+  }
+  .selector-btn.beach-btn {
+    background: var(--beach-mid); color: #fff; border-color: var(--beach-mid);
+  }
+  .selector-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .selector-btn:active { transform: scale(0.97); }
+  .scroll-hint {
+    position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); z-index: 1;
+    opacity: 0; animation: fadeUp 0.7s 0.8s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: var(--mode);
+    animation: scrollPulse 2s 1.5s infinite;
+    transition: background var(--transition);
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 24px; max-width: 900px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--mode); margin-bottom: 14px;
+    transition: color var(--transition);
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(32px, 5vw, 52px);
+    font-weight: 300; line-height: 1.15; margin-bottom: 48px;
+  }
+  .section-title em { font-style: italic; }
+
+  /* BEFORE ARRIVAL */
+  .arrival-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:560px){ .arrival-grid { grid-template-columns: 1fr; } }
+  .arrival-card {
+    background: var(--neutral-card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .arrival-card:hover { border-color: var(--mode-soft); transform: translateY(-2px); }
+  .arrival-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--mode-pale); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+    transition: background var(--transition);
+  }
+  .arrival-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .arrival-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .arrival-card .tag {
+    display: inline-block; margin-top: 10px;
+    background: var(--mode-pale); color: var(--mode);
+    font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 30px;
+    transition: all var(--transition);
+  }
+
+  /* GUIDE SECTION */
+  .guide-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:560px){ .guide-wrap { grid-template-columns: 1fr; } }
+  .guide-card {
+    background: var(--neutral-card); border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 20px 22px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.2s;
+  }
+  .guide-card:hover { border-color: var(--mode); transform: translateY(-2px); }
+  .guide-card-icon {
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    background: var(--mode-pale); display: flex; align-items: center; justify-content: center;
+    font-size: 22px; transition: background var(--transition);
+  }
+  .guide-card-text h3 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .guide-card-text p { font-size: 12px; color: var(--muted); }
+  .guide-arrow { margin-left: auto; color: var(--mode); font-size: 18px; flex-shrink: 0; transition: color var(--transition), transform 0.2s; }
+  .guide-card:hover .guide-arrow { transform: translateX(4px); }
+
+  /* DETAIL OVERLAY */
+  .overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(20,20,18,0.6); backdrop-filter: blur(4px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .overlay.open { display: flex; }
+  .sheet {
+    background: var(--neutral-card); border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 560px; max-height: 85vh;
+    overflow-y: auto; padding: 0 0 40px;
+    animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .sheet-handle {
+    width: 36px; height: 4px; border-radius: 2px;
+    background: #ddd; margin: 14px auto 0;
+  }
+  .sheet-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sheet-title { font-size: 17px; font-weight: 500; }
+  .sheet-close {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #f2f2f0; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--muted); transition: background 0.15s;
+  }
+  .sheet-close:hover { background: #e8e8e6; }
+  .sheet-body { padding: 8px 0; }
+
+  .rule-row {
+    display: flex; gap: 14px; padding: 14px 24px;
+    border-bottom: 1px solid var(--border); align-items: flex-start;
+  }
+  .rule-row:last-child { border-bottom: none; }
+  .rule-emoji { font-size: 20px; margin-top: 1px; flex-shrink: 0; }
+  .rule-row h4 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .rule-row p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .resto-row {
+    padding: 14px 24px; border-bottom: 1px solid var(--border);
+  }
+  .resto-row:last-child { border-bottom: none; }
+  .resto-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .resto-name { font-size: 15px; font-weight: 500; }
+  .resto-stars { font-size: 13px; color: #c89a20; }
+  .resto-desc { font-size: 13px; color: var(--muted); }
+  .resto-chip {
+    display: inline-block; margin-top: 6px;
+    background: var(--mode-pale); color: var(--mode);
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    transition: all var(--transition);
+  }
+
+  .taxi-option {
+    margin: 12px 24px; border-radius: 14px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+    border: none; width: calc(100% - 48px); text-align: left;
+  }
+  .taxi-option.t1 { background: var(--mode); }
+  .taxi-option.t2 { background: var(--mode-accent); }
+  .taxi-option:hover { filter: brightness(1.1); }
+  .taxi-icon { font-size: 26px; }
+  .taxi-label { font-size: 15px; font-weight: 500; color: #fff; }
+  .taxi-sub { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  .stars-area { padding: 20px 24px 8px; }
+  .stars-area p { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+  .stars-row { display: flex; gap: 6px; margin-bottom: 16px; }
+  .star { font-size: 28px; cursor: pointer; color: #c89a20; transition: transform 0.1s; }
+  .star:hover { transform: scale(1.2); }
+  .review-btn {
+    width: calc(100% - 48px); margin: 0 24px;
+    padding: 16px; border-radius: 14px; border: none;
+    background: var(--mode); color: #fff; font-family: var(--font-body);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background var(--transition), filter 0.15s;
+  }
+  .review-btn:hover { filter: brightness(1.1); }
+  .review-btn-sub { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  /* WIFI BAND */
+  .wifi-band {
+    background: var(--mode-pale); border-top: 1px solid rgba(0,0,0,0.05);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    padding: 20px 24px; display: flex; align-items: center; gap: 16px;
+    transition: background var(--transition);
+  }
+  .wifi-band .wifi-icon { font-size: 22px; color: var(--mode); transition: color var(--transition); }
+  .wifi-band .wifi-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .wifi-band .wifi-pass { font-size: 16px; font-weight: 500; letter-spacing: 0.06em; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+  }
+  footer strong {
+    font-family: var(--font-display); font-size: 18px; font-weight: 600;
+    display: block; margin-bottom: 6px; color: var(--mode);
+    transition: color var(--transition);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(60px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 1; transform: scaleY(1); }
+    50% { opacity: 0.3; transform: scaleY(0.6); }
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 48px; height: 1px; background: var(--mode);
+    margin: 0 0 32px; transition: background var(--transition);
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:480px){
+    nav { padding: 16px 18px; }
+    .hero-selector { flex-direction: column; align-items: center; }
+    .selector-btn { width: 100%; max-width: 280px; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">La Pita</a>
+  <div class="nav-right">
+    <div class="lang-pill">
+      <button class="active" onclick="setLang('es')" id="btn-es">ES</button>
+      <button onclick="setLang('en')" id="btn-en">EN</button>
+    </div>
+    <div class="house-switcher" aria-label="Cambiar de casa">
+      <button class="house-dot guest active" onclick="setMode('guest')" id="dot-guest" title="Guest House"></button>
+      <button class="house-dot beach" onclick="setMode('beach')" id="dot-beach" title="Beach House"></button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-es="Bienvenido a Almería" data-en="Welcome to Almería">Bienvenido a Almería</div>
+    <h1 class="hero-title">La<em> Pita</em></h1>
+    <p class="hero-subtitle" data-es="Tu guía personal para una estancia perfecta. Selecciona tu alojamiento para personalizar la experiencia." data-en="Your personal guide for a perfect stay. Select your accommodation to personalise the experience.">
+      Tu guía personal para una estancia perfecta. Selecciona tu alojamiento para personalizar la experiencia.
+    </p>
+    <div class="hero-selector">
+      <button class="selector-btn guest-btn" onclick="setMode('guest'); scrollTo(0,document.getElementById('arrival').offsetTop - 80)">
+        🌿 <span data-es="Guest House" data-en="Guest House">Guest House</span>
+      </button>
+      <button class="selector-btn beach-btn" onclick="setMode('beach'); scrollTo(0,document.getElementById('arrival').offsetTop - 80)">
+        🌊 <span data-es="Beach House" data-en="Beach House">Beach House</span>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span data-es="descubrir" data-en="discover">descubrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- BEFORE ARRIVAL -->
+<section id="arrival">
+  <div class="section-label" data-es="ANTES DE LLEGAR" data-en="BEFORE YOU ARRIVE">ANTES DE LLEGAR</div>
+  <h2 class="section-title" data-es="Todo lo que necesitas <em>saber</em>" data-en="Everything you need <em>to know</em>">Todo lo que necesitas <em>saber</em></h2>
+  <div class="divider"></div>
+  <div class="arrival-grid">
+    <div class="arrival-card">
+      <div class="arrival-icon">🗝️</div>
+      <h3 data-es="Check-in" data-en="Check-in">Check-in</h3>
+      <p data-es="A partir de las 15:00h. Te enviaremos las instrucciones de acceso por WhatsApp la tarde anterior." data-en="From 15:00. We'll send you access instructions via WhatsApp the evening before.">A partir de las 15:00h. Te enviaremos las instrucciones de acceso por WhatsApp la tarde anterior.</p>
+      <span class="tag" data-es="Desde las 15:00h" data-en="From 15:00">Desde las 15:00h</span>
+    </div>
+    <div class="arrival-card">
+      <div class="arrival-icon">🧳</div>
+      <h3 data-es="Check-out" data-en="Check-out">Check-out</h3>
+      <p data-es="Antes de las 11:00h. Late check-out disponible bajo consulta. Deja las llaves en la caja de entrada." data-en="Before 11:00. Late check-out available on request. Leave keys in the entry box.">Antes de las 11:00h. Late check-out disponible bajo consulta. Deja las llaves en la caja de entrada.</p>
+      <span class="tag" data-es="Hasta las 11:00h" data-en="Until 11:00">Hasta las 11:00h</span>
+    </div>
+    <div class="arrival-card">
+      <div class="arrival-icon">📍</div>
+      <h3 data-es="Cómo llegar" data-en="Getting here">Cómo llegar</h3>
+      <p data-es="Desde la estación de autobús, toma un taxi (≈10 min). La dirección exacta llegará por WhatsApp con tu confirmación." data-en="From the bus station, take a taxi (≈10 min). The exact address will arrive by WhatsApp with your confirmation.">Desde la estación de autobús, toma un taxi (≈10 min). La dirección exacta llegará por WhatsApp con tu confirmación.</p>
+      <span class="tag" data-es="Almería, España" data-en="Almería, Spain">Almería, España</span>
+    </div>
+  </div>
+</section>
+
+<!-- WIFI BAND -->
+<div class="wifi-band" style="max-width:900px; margin:0 auto; border-radius: var(--radius);">
+  <div class="wifi-icon">📶</div>
+  <div>
+    <div class="wifi-label" data-es="Contraseña Wi-Fi · La Pita" data-en="Wi-Fi Password · La Pita">Contraseña Wi-Fi · La Pita</div>
+    <div class="wifi-pass">lapita2025</div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<section id="guide">
+  <div class="section-label" data-es="DURANTE TU ESTANCIA" data-en="DURING YOUR STAY">DURANTE TU ESTANCIA</div>
+  <h2 class="section-title" data-es="Tu guía <em>personal</em>" data-en="Your <em>personal</em> guide">Tu guía <em>personal</em></h2>
+  <div class="divider"></div>
+  <div class="guide-wrap">
+    <div class="guide-card" onclick="openSheet('rules')">
+      <div class="guide-card-icon">📋</div>
+      <div class="guide-card-text">
+        <h3 data-es="Reglas de la Casa" data-en="House Rules">Reglas de la Casa</h3>
+        <p data-es="Convivencia y normas" data-en="Coexistence and rules">Convivencia y normas</p>
+      </div>
+      <span class="guide-arrow">›</span>
+    </div>
+    <div class="guide-card" onclick="openSheet('food')">
+      <div class="guide-card-icon">🍴</div>
+      <div class="guide-card-text">
+        <h3 data-es="Dónde Comer" data-en="Where to Eat">Dónde Comer</h3>
+        <p data-es="Selección curada local" data-en="Curated local picks">Selección curada local</p>
+      </div>
+      <span class="guide-arrow">›</span>
+    </div>
+    <div class="guide-card" onclick="openSheet('places')">
+      <div class="guide-card-icon">📸</div>
+      <div class="guide-card-text">
+        <h3 data-es="Lugares para Visitar" data-en="Places to Visit">Lugares para Visitar</h3>
+        <p data-es="Dicas turísticas" data-en="Tourist tips">Dicas turísticas</p>
+      </div>
+      <span class="guide-arrow">›</span>
+    </div>
+    <div class="guide-card" onclick="openSheet('taxi')">
+      <div class="guide-card-icon">🚕</div>
+      <div class="guide-card-text">
+        <h3 data-es="Pedir Taxi" data-en="Get a Taxi">Pedir Taxi</h3>
+        <p data-es="Transporte rápido" data-en="Fast transport">Transporte rápido</p>
+      </div>
+      <span class="guide-arrow">›</span>
+    </div>
+    <div class="guide-card" onclick="openSheet('review')" style="grid-column: span 2;">
+      <div class="guide-card-icon">⭐</div>
+      <div class="guide-card-text">
+        <h3 data-es="Tu Experiencia" data-en="Your Experience">Tu Experiencia</h3>
+        <p data-es="Déjanos tu valoración · 30 segundos" data-en="Leave your review · 30 seconds">Déjanos tu valoración · 30 segundos</p>
+      </div>
+      <span class="guide-arrow">›</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>La Pita</strong>
+  <span data-es="Almería, España · Gracias por elegirnos" data-en="Almería, Spain · Thank you for choosing us">Almería, España · Gracias por elegirnos</span>
+</footer>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="overlay" onclick="closeSheet(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+
+    <!-- RULES -->
+    <div id="sheet-rules" class="sheet-section" style="display:none">
+      <div class="sheet-header">
+        <div class="sheet-title" data-es="Reglas de la Casa" data-en="House Rules">Reglas de la Casa</div>
+        <button class="sheet-close" onclick="closeAll()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="rule-row"><div class="rule-emoji">🗝️</div><div><h4 data-es="Check-out" data-en="Check-out">Check-out</h4><p data-es="Salida antes de las 11:00h. Late check-out bajo petición." data-en="Departure before 11:00. Late check-out on request.">Salida antes de las 11:00h.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🚬</div><div><h4 data-es="No fumar" data-en="No smoking">No fumar</h4><p data-es="Prohibido fumar en el interior. Zona habilitada en terraza." data-en="No smoking indoors. Terrace area available.">Prohibido fumar en el interior.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🔇</div><div><h4 data-es="Silencio nocturno" data-en="Night quiet hours">Silencio nocturno</h4><p data-es="A partir de las 22:00h, respeta el descanso de los demás." data-en="After 22:00, please respect others' rest.">A partir de las 22:00h.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🐾</div><div><h4 data-es="Mascotas" data-en="Pets">Mascotas</h4><p data-es="Consultar disponibilidad previa. Cargo adicional puede aplicar." data-en="Prior availability check required. Additional charge may apply.">Consultar disponibilidad previa.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🏠</div><div><h4 data-es="Llaves" data-en="Keys">Llaves</h4><p data-es="Son tu responsabilidad. La pérdida tiene un cargo de 30€." data-en="Your responsibility. Loss incurs a €30 fee.">Son tu responsabilidad.</p></div></div>
+      </div>
+    </div>
+
+    <!-- FOOD -->
+    <div id="sheet-food" class="sheet-section" style="display:none">
+      <div class="sheet-header">
+        <div class="sheet-title" data-es="Dónde Comer" data-en="Where to Eat">Dónde Comer</div>
+        <button class="sheet-close" onclick="closeAll()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="resto-row"><div class="resto-top"><div class="resto-name">Bodeguita Cayuco</div><div class="resto-stars">★★★★★</div></div><div class="resto-desc" data-es="Tapas tradicionales y vinos locales. 5 min a pie." data-en="Traditional tapas and local wines. 5 min walk.">Tapas tradicionales. 5 min a pie.</div><span class="resto-chip">Tapas · €€</span></div>
+        <div class="resto-row"><div class="resto-top"><div class="resto-name">El Quinto Toro</div><div class="resto-stars">★★★★☆</div></div><div class="resto-desc" data-es="Pescado fresco del día. Terraza con vistas." data-en="Fresh catch of the day. Terrace with views.">Pescado fresco del día.</div><span class="resto-chip" data-es="Mariscos · €€€" data-en="Seafood · €€€">Mariscos · €€€</span></div>
+        <div class="resto-row"><div class="resto-top"><div class="resto-name">Los Almendros</div><div class="resto-stars">★★★★☆</div></div><div class="resto-desc" data-es="Desayuno típico español. Tostada con tomate a 1,50€." data-en="Typical Spanish breakfast. Toast with tomato for €1.50.">Desayuno español.</div><span class="resto-chip">Cafetería · €</span></div>
+        <div class="resto-row"><div class="resto-top"><div class="resto-name">La Mala Fama</div><div class="resto-stars">★★★★★</div></div><div class="resto-desc" data-es="Cocina de mercado. Reserva recomendada los fines de semana." data-en="Market cuisine. Reservation recommended on weekends.">Cocina de mercado.</div><span class="resto-chip" data-es="Cocina local · €€" data-en="Local cuisine · €€">Cocina local · €€</span></div>
+      </div>
+    </div>
+
+    <!-- PLACES -->
+    <div id="sheet-places" class="sheet-section" style="display:none">
+      <div class="sheet-header">
+        <div class="sheet-title" data-es="Lugares para Visitar" data-en="Places to Visit">Lugares para Visitar</div>
+        <button class="sheet-close" onclick="closeAll()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="rule-row"><div class="rule-emoji">🏰</div><div><h4 data-es="Alcazaba de Almería" data-en="Alcazaba de Almería">Alcazaba de Almería</h4><p data-es="Fortaleza árabe del siglo X. Vistas panorámicas de la ciudad. ≈ 15 min a pie." data-en="10th-century Arab fortress. Panoramic city views. ≈ 15 min walk.">Fortaleza árabe. ≈ 15 min a pie.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🏛️</div><div><h4 data-es="Catedral de Almería" data-en="Almería Cathedral">Catedral de Almería</h4><p data-es="Una de las catedrales fortaleza más importantes de España. Centro histórico." data-en="One of Spain's most important fortress-cathedrals. Historic center.">Centro histórico.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🌊</div><div><h4 data-es="Cabo de Gata" data-en="Cabo de Gata">Cabo de Gata</h4><p data-es="Parque Natural con calas vírgenes. A 30 km. Alquila un coche o toma el autobús." data-en="Natural Park with unspoilt coves. 30 km away. Hire a car or take the bus.">Parque Natural. A 30 km.</p></div></div>
+        <div class="rule-row"><div class="rule-emoji">🎨</div><div><h4 data-es="Barrio de La Chanca" data-en="La Chanca Quarter">Barrio de La Chanca</h4><p data-es="El barrio más auténtico, con casas de colores en la roca. Perfecto para fotografiar." data-en="The most authentic quarter, colourful houses carved into rock. Perfect for photography.">Casas de colores en la roca.</p></div></div>
+      </div>
+    </div>
+
+    <!-- TAXI -->
+    <div id="sheet-taxi" class="sheet-section" style="display:none">
+      <div class="sheet-header">
+        <div class="sheet-title" data-es="Pedir Taxi" data-en="Get a Taxi">Pedir Taxi</div>
+        <button class="sheet-close" onclick="closeAll()">✕</button>
+      </div>
+      <div class="sheet-body" style="padding-top:12px">
+        <button class="taxi-option t1">
+          <div class="taxi-icon">📞</div>
+          <div>
+            <div class="taxi-label" data-es="Radio Taxi Almería" data-en="Radio Taxi Almería">Radio Taxi Almería</div>
+            <div class="taxi-sub">950 25 11 11 · <span data-es="24h disponible" data-en="24h available">24h disponible</span></div>
+          </div>
+        </button>
+        <button class="taxi-option t2" style="margin-top:10px">
+          <div class="taxi-icon">🚗</div>
+          <div>
+            <div class="taxi-label">Cabify</div>
+            <div class="taxi-sub" data-es="App · más económico" data-en="App · more affordable">App · más económico</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="sheet-review" class="sheet-section" style="display:none">
+      <div class="sheet-header">
+        <div class="sheet-title" data-es="Tu Experiencia" data-en="Your Experience">Tu Experiencia</div>
+        <button class="sheet-close" onclick="closeAll()">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="stars-area">
+          <p data-es="¿Cómo ha sido tu estancia en La Pita?" data-en="How was your stay at La Pita?">¿Cómo ha sido tu estancia en La Pita?</p>
+          <div class="stars-row">
+            <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+          </div>
+        </div>
+        <button class="review-btn">
+          <div>
+            <div class="review-btn-text" data-es="Dejar reseña en Google" data-en="Leave a Google Review">Dejar reseña en Google</div>
+            <div class="review-btn-sub" data-es="Solo 30 segundos · Nos ayuda mucho" data-en="Only 30 seconds · Really helps us">Solo 30 segundos · Nos ayuda mucho</div>
+          </div>
+          <span>↗</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let lang = 'es';
+  let mode = 'guest';
+
+  function setLang(l) {
+    lang = l;
+    document.getElementById('btn-es').classList.toggle('active', l==='es');
+    document.getElementById('btn-en').classList.toggle('active', l==='en');
+    document.querySelectorAll('[data-es]').forEach(el => {
+      const val = el.getAttribute('data-'+l);
+      if(val) {
+        if(el.tagName==='H2'||el.tagName==='H1') { el.innerHTML = val; }
+        else { el.textContent = val; }
+      }
+    });
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.body.classList.toggle('beach-mode', m==='beach');
+    document.getElementById('dot-guest').classList.toggle('active', m==='guest');
+    document.getElementById('dot-beach').classList.toggle('active', m==='beach');
+    // update taxi buttons color dynamically
+    document.querySelectorAll('.taxi-option.t1').forEach(b => b.style.background='');
+    document.querySelectorAll('.taxi-option.t2').forEach(b => b.style.background='');
+  }
+
+  function openSheet(type) {
+    document.querySelectorAll('.sheet-section').forEach(s => s.style.display='none');
+    const sec = document.getElementById('sheet-'+type);
+    if(sec) sec.style.display='block';
+    document.getElementById('overlay').classList.add('open');
+  }
+
+  function closeSheet(e) {
+    if(e.target===document.getElementById('overlay')) closeAll();
+  }
+  function closeAll() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  // Star rating
+  document.querySelectorAll('.star').forEach((star, i) => {
+    star.addEventListener('click', () => {
+      document.querySelectorAll('.star').forEach((s, j) => {
+        s.style.opacity = j <= i ? '1' : '0.25';
+      });
+    });
+  });
+</script>
+</body>
+</html>
